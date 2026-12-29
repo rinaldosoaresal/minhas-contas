@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Minhas Contas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Minhas Contas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --teal:#0f766e; --teal-dark:#115e59; --bg:#eef2f1; --card:#fff;
+    --ink:#17201e; --muted:#6b7a76; --line:#e2e8e6;
+    --green:#16a34a; --red:#dc2626; --red-bg:#fef2f2; --amber:#d97706; --amber-bg:#fffbeb;
+    --blue:#2563eb; --blue-bg:#eff6ff; --purple:#7c3aed; --purple-bg:#f5f3ff;
+  }
+  body{ font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); padding-bottom:96px; }
+  header{ background:linear-gradient(150deg,var(--teal),var(--teal-dark)); color:#fff; padding:calc(20px + env(safe-area-inset-top)) 18px 64px; }
+  .top{ max-width:640px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  h1{ font-size:24px; letter-spacing:-.3px; }
+  .subtitle{ opacity:.85; font-size:13px; margin-top:3px; }
+  .add-btn{ background:#fff; color:var(--teal-dark); border:0; font-weight:700; font-size:14px; padding:11px 16px; border-radius:999px; cursor:pointer; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .add-btn:active{ transform:scale(.97); }
+  main{ max-width:640px; margin:-44px auto 0; padding:0 14px; }
+  .summary{ background:var(--card); border-radius:18px; padding:16px 18px; box-shadow:0 10px 28px rgba(15,40,38,.16); }
+  .month-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .nav-btn{ width:38px; height:38px; border-radius:12px; border:1px solid var(--line); background:#f7faf9; font-size:20px; cursor:pointer; color:var(--teal-dark); line-height:1; }
+  .nav-btn:active{ transform:scale(.94); }
+  .month-name{ font-size:17px; font-weight:800; text-align:center; }
+  .month-name small{ display:block; font-size:11px; color:var(--muted); font-weight:600; margin-top:2px; text-transform:none; cursor:pointer; text-decoration:underline; }
+  .totals{ display:flex; gap:10px; margin-top:14px; }
+  .total-box{ flex:1; border-radius:14px; padding:11px 12px; background:#f7faf9; }
+  .total-box .label{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+  .total-box .value{ font-size:20px; font-weight:800; margin-top:2px; }
+  .total-box.open .value{ color:var(--teal-dark); }
+  .total-box.overdue{ background:var(--red-bg); }
+  .total-box.overdue .value{ color:var(--red); }
+  .total-box.paid .value{ color:var(--green); }
+  .tabs{ display:flex; background:#fff; border-radius:999px; padding:4px; margin:16px 0 12px; box-shadow:0 4px 14px rgba(15,40,38,.08); }
+  .tab{ flex:1; border:0; background:transparent; padding:10px 6px; border-radius:999px; font-size:14px; font-weight:700; color:var(--muted); cursor:pointer; }
+  .tab.active{ background:var(--teal); color:#fff; }
+  .tab .count{ font-size:11px; background:rgba(0,0,0,.14); padding:1px 7px; border-radius:999px; margin-left:4px; }
+  .tab.active .count{ background:rgba(255,255,255,.25); }
+  .hint{ font-size:12.5px; color:var(--muted); text-align:center; margin:2px 6px 12px; line-height:1.5; }
+  .card{ background:var(--card); border-radius:16px; padding:15px 16px; margin-bottom:11px; box-shadow:0 3px 12px rgba(15,40,38,.07); border-left:6px solid var(--teal); }
+  .card.overdue{ border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),#fff 45%); }
+  .card.today{ border-left-color:var(--amber); background:linear-gradient(90deg,var(--amber-bg),#fff 45%); }
+  .card.paid-card{ border-left-color:var(--line); opacity:.75; }
+  .card-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .bill-name{ font-size:16px; font-weight:800; }
+  .paid-card .bill-name{ text-decoration:line-through; color:var(--muted); }
+  .bill-meta{ font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .bill-value{ font-size:19px; font-weight:800; white-space:nowrap; }
+  .badges{ display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+  .badge{ font-size:10.5px; font-weight:800; letter-spacing:.3px; padding:4px 9px; border-radius:999px; text-transform:uppercase; }
+  .badge.mensal{ background:var(--blue-bg); color:var(--blue); }
+  .badge.esporadica{ background:var(--purple-bg); color:var(--purple); }
+  .badge.cat{ background:#f1f5f4; color:var(--muted); }
+  .badge.vencida{ background:var(--red); color:#fff; }
+  .badge.hoje{ background:var(--amber); color:#fff; }
+  .badge.paga{ background:var(--green); color:#fff; }
+  .due-line{ font-size:13px; margin-top:9px; color:#3c4a46; }
+  .due-line b{ color:var(--ink); }
+  .note{ font-size:12.5px; color:var(--muted); margin-top:5px; font-style:italic; }
+  .card-actions{ display:flex; gap:8px; margin-top:13px; align-items:stretch; }
+  .pay-btn{ flex:1; background:var(--green); color:#fff; border:0; border-radius:12px; padding:13px; font-size:15px; font-weight:800; cursor:pointer; }
+  .pay-btn:active{ transform:scale(.98); }
+  .icon-btn{ width:46px; border:1px solid var(--line); background:#f7faf9; border-radius:12px; font-size:17px; cursor:pointer; }
+  .icon-btn.danger{ color:var(--red); }
+  .undo-btn{ flex:1; background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px; font-size:14px; font-weight:700; color:var(--teal-dark); cursor:pointer; }
+  .empty{ text-align:center; padding:44px 20px; color:var(--muted); }
+  .empty .big{ font-size:44px; display:block; margin-bottom:10px; }
+  .empty p{ font-size:15px; line-height:1.5; }
+  .empty p b{ color:var(--ink); }
+  /* Modal */
+  .overlay{ position:fixed; inset:0; background:rgba(10,25,23,.55); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .overlay.show{ display:flex; }
+  .modal{ background:#fff; width:100%; max-width:640px; max-height:92vh; overflow-y:auto; border-radius:22px 22px 0 0; padding:20px 18px 28px; }
+  .modal h2{ font-size:19px; margin-bottom:16px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:13px; font-weight:700; color:#3c4a46; margin-bottom:6px; }
+  .field label span{ color:var(--red); }
+  .field input, .field select, .field textarea{ width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 13px; font-size:16px; font-family:inherit; background:#fbfcfc; }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--teal); background:#fff; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .type-toggle{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .type-opt{ border:2px solid var(--line); border-radius:14px; padding:12px 10px; cursor:pointer; text-align:center; background:#fbfcfc; }
+  .type-opt input{ display:none; }
+  .type-opt .t{ font-size:15px; font-weight:800; display:block; }
+  .type-opt .d{ font-size:11.5px; color:var(--muted); display:block; margin-top:3px; line-height:1.4; }
+  .type-opt.sel-mensal{ border-color:var(--blue); background:var(--blue-bg); }
+  .type-opt.sel-esporadica{ border-color:var(--purple); background:var(--purple-bg); }
+  .type-hint{ font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; background:#f7faf9; border-radius:10px; padding:9px 11px; }
+  .modal-actions{ display:flex; gap:10px; margin-top:18px; }
+  .cancel-btn{ flex:1; border:1px solid var(--line); background:#fff; border-radius:13px; padding:14px; font-size:15px; font-weight:700; cursor:pointer; }
+  .save-btn{ flex:2; border:0; background:var(--teal); color:#fff; border-radius:13px; padding:14px; font-size:15px; font-weight:800; cursor:pointer; }
+  .err{ display:none; background:var(--red-bg); color:var(--red); font-size:13px; font-weight:600; border-radius:10px; padding:10px 12px; margin-bottom:12px; }
+  .err.show{ display:block; }
+  /* Toast */
+  .toast{ position:fixed; left:50%; transform:translate(-50%,120px); bottom:22px; background:#17201e; color:#fff; border-radius:14px; padding:13px 16px; display:flex; gap:16px; align-items:center; z-index:60; transition:transform .3s; box-shadow:0 12px 30px rgba(0,0,0,.3); max-width:92vw; font-size:14px; }
+  .toast.show{ transform:translate(-50%,0); }
+  .toast button{ background:none; border:0; color:#5eead4; font-weight:800; font-size:14px; cursor:pointer; white-space:nowrap; }
+  .fab{ position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom)); background:var(--teal); color:#fff; border:0; border-radius:999px; padding:16px 22px; font-size:16px; font-weight:800; cursor:pointer; box-shadow:0 10px 26px rgba(15,118,110,.45); z-index:40; }
+  .fab:active{ transform:scale(.96); }
+  @media (min-width:700px){
+    .overlay{ align-items:center; padding:20px; }
+    .modal{ border-radius:22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div>
+      <h1>💸 Minhas Contas</h1>
+      <p class="subtitle">Só o que está em aberto, sem esquecer nada</p>
+    </div>
+    <button class="add-btn" onclick="openModal()">+ Nova conta</button>
+  </div>
+</header>
+
+<main>
+  <section class="summary">
+    <div class="month-nav">
+      <button class="nav-btn" onclick="shiftMonth(-1)" aria-label="Mês anterior">‹</button>
+      <div class="month-name"><span id="monthLabel">—</span><small id="thisMonthLink" onclick="goThisMonth()" style="display:none">voltar para este mês</small></div>
+      <button class="nav-btn" onclick="shiftMonth(1)" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="totals">
+      <div class="total-box open"><div class="label">Em aberto</div><div class="value" id="totalOpen">R$ 0,00</div></div>
+      <div class="total-box overdue"><div class="label">Vencidas</div><div class="value" id="totalOverdue">0</div></div>
+      <div class="total-box paid"><div class="label">Já paguei</div><div class="value" id="totalPaid">R$ 0,00</div></div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" id="tabAbertas" onclick="setTab('abertas')">Em aberto <span class="count" id="countAbertas">0</span></button>
+    <button class="tab" id="tabPagas" onclick="setTab('pagas')">Pagas do mês <span class="count" id="countPagas">0</span></button>
+  </div>
+
+  <p class="hint" id="tabHint">Toque em <b>“Já paguei”</b> e a conta sai da tela. Ficam só as que faltam pagar.</p>
+
+  <div id="list"></div>
+</main>
+
+<button class="fab" onclick="openModal()">+ Nova conta</button>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Nova conta</h2>
+    <div class="err" id="formErr"></div>
+    <form id="billForm" onsubmit="return saveBill(event)">
+      <input type="hidden" id="fId">
+      <div class="field">
+        <label>Nome da conta <span>*</span></label>
+        <input id="fName" type="text" placeholder="Ex.: Conta de luz, Aluguel, IPTU…" autocomplete="off">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Valor (R$) <span>*</span></label>
+          <input id="fValue" type="text" inputmode="decimal" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label id="dueLabel">Vencimento <span>*</span></label>
+          <input id="fDate" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label>Essa conta é… <span>*</span></label>
+        <div class="type-toggle">
+          <label class="type-opt" id="optMensal" onclick="setType('mensal')">
+            <input type="radio" name="ftype" value="mensal" checked>
+            <span class="t">🔁 Mensal</span>
+            <span class="d">Repete todo mês, no mesmo dia</span>
+          </label>
+          <label class="type-opt" id="optEsporadica" onclick="setType('esporadica')">
+            <input type="radio" name="ftype" value="esporadica">
+            <span class="t">🎯 Esporádica</span>
+            <span class="d">Só uma vez — ex.: IPTU, IPVA</span>
+          </label>
+        </div>
+        <p class="type-hint" id="typeHint"></p>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Categoria</label>
+          <select id="fCategory">
+            <option>Moradia</option><option>Utilidades</option><option>Transporte</option>
+            <option>Saúde</option><option>Educação</option><option>Alimentação</option>
+            <option>Lazer</option><option>Outros</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Observação</label>
+          <input id="fNote" type="text" placeholder="Opcional">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="save-btn" id="saveBtn">Lançar conta</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo" onclick="undoLast()">Desfazer</button></div>
+
+<script>
+const KEY = 'minhas-contas-v1';
+let bills = [];
+let viewMK = monthKey(new Date());
+let tab = 'abertas';
+let lastPaid = null; // {id, mk}
+let toastTimer = null;
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function monthKey(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1); }
+function parseMK(mk){ const p = mk.split('-'); return {y:+p[0], m:+p[1]-1}; }
+function shiftMK(mk, delta){ const {y,m} = parseMK(mk); const d = new Date(y, m+delta, 1); return monthKey(d); }
+function lastDay(y,m){ return new Date(y, m+1, 0).getDate(); }
+function clampDate(y,m,day){ return new Date(y, m, Math.min(day, lastDay(y,m))); }
+function fmtBRL(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function fmtDate(d){ return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}); }
+function todayStart(){ const t = new Date(); t.setHours(0,0,0,0); return t; }
+function daysDiff(a,b){ return Math.round((a - b) / 86400000); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function monthLabel(mk){ const {y,m} = parseMK(mk); const s = new Date(y,m,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ---------- occurrence logic ----------
+function dueFor(bill, mk){
+  const {y,m} = parseMK(mk);
+  if (bill.type === 'mensal') return clampDate(y, m, bill.dueDay);
+  // esporadica: only in its own month
+  if (!bill.date) return null;
+  const d = new Date(bill.date + 'T12:00:00');
+  return monthKey(d) === mk ? d : null;
+}
+function isPaid(bill, mk){ return !!(bill.paidMonths && bill.paidMonths[mk]); }
+function occurrences(mk){
+  return bills
+    .map(bill => ({ bill, due: dueFor(bill, mk) }))
+    .filter(o => o.due)
+    .sort((a,b) => a.due - b.due);
+}
+
+// ---------- persistence ----------
+function save(){ localStorage.setItem(KEY, JSON.stringify(bills)); }
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) { bills = JSON.parse(raw); return; } } catch(e){}
+  // first run: example bills (deletable / editable)
+  const t = new Date();
+  const mk = monthKey(t);
+  const d = (day, ahead) => { const x = new Date(t.getFullYear(), t.getMonth(), Math.min(day, lastDay(t.getFullYear(), t.getMonth())) + (ahead||0), 12); return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()); };
+  bills = [
+    { id: uid(), name:'Conta de luz', value:189.90, type:'mensal', dueDay:10, date:d(10), category:'Utilidades', note:'Exemplo — apague quando quiser', paidMonths:{} },
+    { id: uid(), name:'Água', value:95.00, type:'mensal', dueDay:15, date:d(15), category:'Utilidades', note:'', paidMonths:{} },
+    { id: uid(), name:'Internet', value:119.90, type:'mensal', dueDay:20, date:d(20), category:'Utilidades', note:'', paidMonths:{} },
+    { id: uid(), name:'IPTU', value:850.00, type:'esporadica', dueDay:25, date:d(25), category:'Moradia', note:'Paga só uma vez no ano', paidMonths:{} }
+  ];
+  save();
+}
+
+// ---------- render ----------
+function dueText(due){
+  const diff = daysDiff(due, todayStart());
+  if (diff < 0) return '<b style="color:var(--red)">Venceu ' + fmtDate(due) + '</b> — há ' + (-diff) + (diff === -1 ? ' dia' : ' dias') + '!';
+  if (diff === 0) return '<b style="color:var(--amber)">Vence hoje</b> — ' + fmtDate(due);
+  if (diff === 1) return 'Vence <b>amanhã</b> — ' + fmtDate(due);
+  return 'Vence em <b>' + diff + ' dias</b> — ' + fmtDate(due);
+}
+function render(){
+  document.getElementById('monthLabel').textContent = monthLabel(viewMK);
+  document.getElementById('thisMonthLink').style.display = viewMK === monthKey(new Date()) ? 'none' : 'block';
+
+  const now = todayStart();
+  const occ = occurrences(viewMK);
+  const open = occ.filter(o => !isPaid(o.bill, viewMK));
+  const paid = occ.filter(o => isPaid(o.bill, viewMK));
+  const overdue = open.filter(o => daysDiff(o.due, now) < 0);
+
+  document.getElementById('totalOpen').textContent = fmtBRL(open.reduce((s,o)=>s+o.bill.value,0));
+  document.getElementById('totalOverdue').textContent = overdue.length;
+  document.getElementById('totalPaid').textContent = fmtBRL(paid.reduce((s,o)=>s+o.bill.value,0));
+  document.getElementById('countAbertas').textContent = open.length;
+  document.getElementById('countPagas').textContent = paid.length;
+
+  document.getElementById('tabAbertas').classList.toggle('active', tab === 'abertas');
+  document.getElementById('tabPagas').classList.toggle('active', tab === 'pagas');
+  document.getElementById('tabHint').innerHTML = tab === 'abertas'
+    ? 'Toque em <b>“Já paguei”</b> e a conta sai da tela. Ficam só as que faltam pagar.'
+    : 'Estas já foram pagas neste mês. <b>Desfazer</b> traz a conta de volta.';
+
+  const list = document.getElementById('list');
+  if (tab === 'abertas') list.innerHTML = open.length ? open.map(o => openCard(o)).join('') : emptyOpen();
+  else list.innerHTML = paid.length ? paid.map(o => paidCard(o)).join('') : emptyPaid();
+}
+function emptyOpen(){
+  return '<div class="empty"><span class="big">🎉</span><p><b>Nenhuma conta em aberto neste mês!</b><br>Tudo pago por aqui. Lance a próxima com o botão “+ Nova conta”.</p></div>';
+}
+function emptyPaid(){
+  return '<div class="empty"><span class="big">🧾</span><p><b>Nada pago neste mês ainda.</b><br>Quando você marcar uma conta como paga, ela aparece aqui.</p></div>';
+}
+function badges(o, paid){
+  const b = o.bill;
+  const diff = daysDiff(o.due, todayStart());
+  let h = '<span class="badge ' + b.type + '">' + (b.type === 'mensal' ? '🔁 Mensal' : '🎯 Esporádica') + '</span>';
+  h += '<span class="badge cat">' + esc(b.category || 'Outros') + '</span>';
+  if (paid) h += '<span class="badge paga">✓ Paga</span>';
+  else if (diff < 0) h += '<span class="badge vencida">Vencida</span>';
+  else if (diff === 0) h += '<span class="badge hoje">Vence hoje</span>';
+  return h;
+}
+function openCard(o){
+  const b = o.bill, diff = daysDiff(o.due, todayStart());
+  const cls = diff < 0 ? 'overdue' : (diff === 0 ? 'today' : '');
+  return '<article class="card ' + cls + '">' +
+    '<div class="card-head"><div><div class="bill-name">' + esc(b.name) + '</div>' +
+    '<div class="bill-meta">' + esc(b.category || '') + (b.type === 'mensal' ? ' • repete todo dia ' + b.dueDay : ' • só esta vez') + '</div></div>' +
+    '<div class="bill-value">' + fmtBRL(b.value) + '</div></div>' +
+    '<div class="badges">' + badges(o,false) + '</div>' +
+    '<p class="due-line">📅 ' + dueText(o.due) + '</p>' +
+    (b.note ? '<p class="note">“' + esc(b.note) + '”</p>' : '') +
+    '<div class="card-actions">' +
+      '<button class="pay-btn" onclick="payBill(\'' + b.id + '\')">✓ Já paguei</button>' +
+      '<button class="icon-btn" title="Editar" onclick="openModal(\'' + b.id + '\')">✏️</button>' +
+      '<button class="icon-btn danger" title="Excluir" onclick="deleteBill(\'' + b.id + '\')">🗑️</button>' +
+    '</div></article>';
+}
+function paidCard(o){
+  const b = o.bill;
+  const when = new Date((b.paidMonths[viewMK] || '') + 'T12:00:00');
+  const whenTxt = isNaN(when) ? '' : ' • paga em ' + when.toLocaleDateString('pt-BR');
+  return '<article class="card paid-card">' +
+    '<div class="card-head"><div><div class="bill-name">' + esc(b.name) + '</div>' +
+    '<div class="bill-meta">Venceu em ' + fmtDate(o.due) + whenTxt + '</div></div>' +
+    '<div class="bill-value">' + fmtBRL(b.value) + '</div></div>' +
+    '<div class="badges">' + badges(o,true) + '</div>' +
+    '<div class="card-actions"><button class="undo-btn" onclick="unpayBill(\'' + b.id + '\')">↩️ Desfazer — não foi paga</button></div>' +
+    '</article>';
+}
+
+// ---------- actions ----------
+function payBill(id){
+  const b = bills.find(x => x.id === id); if (!b) return;
+  b.paidMonths = b.paidMonths || {};
+  b.paidMonths[viewMK] = new Date().toISOString().slice(0,10);
+  save(); lastPaid = { id, mk: viewMK }; render();
+  showToast('✓ “' + b.name + '” marcada como paga!' + (b.type === 'mensal' ? ' Ela volta no próximo mês.' : ''));
+}
+function unpayBill(id){
+  const b = bills.find(x => x.id === id); if (!b) return;
+  if (b.paidMonths) delete b.paidMonths[viewMK];
+  save(); render();
+}
+function undoLast(){
+  if (!lastPaid) return;
+  const b = bills.find(x => x.id === lastPaid.id);
+  if (b && b.paidMonths) delete b.paidMonths[lastPaid.mk];
+  save(); hideToast(); render();
+}
+function deleteBill(id){
+  const b = bills.find(x => x.id === id); if (!b) return;
+  if (!confirm('Excluir “' + b.name + '” de vez?\n' + (b.type === 'mensal' ? 'Ela deixará de aparecer em todos os meses.' : 'Ela sairá da lista.'))) return;
+  bills = bills.filter(x => x.id !== id); save(); render();
+}
+function shiftMonth(d){ viewMK = shiftMK(viewMK, d); render(); }
+function goThisMonth(){ viewMK = monthKey(new Date()); render(); }
+function setTab(t){ tab = t; render(); }
+function showToast(msg){
+  document.getElementById('toastText').textContent = msg;
+  document.getElementById('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 7000);
+}
+function hideToast(){ document.getElementById('toast').classList.remove('show'); }
+
+// ---------- modal / form ----------
+let formType = 'mensal';
+function setType(t){
+  formType = t;
+  document.querySelector('input[name="ftype"][value="mensal"]').checked = t === 'mensal';
+  document.querySelector('input[name="ftype"][value="esporadica"]').checked = t === 'esporadica';
+  document.getElementById('optMensal').className = 'type-opt' + (t === 'mensal' ? ' sel-mensal' : '');
+  document.getElementById('optEsporadica').className = 'type-opt' + (t === 'esporadica' ? ' sel-esporadica' : '');
+  document.getElementById('typeHint').innerHTML = t === 'mensal'
+    ? '🔁 <b>Mensal:</b> ao marcar como paga, ela sai deste mês e <b>volta sozinha no próximo mês</b>, no mesmo dia.'
+    : '🎯 <b>Esporádica:</b> aparece <b>só neste mês</b>. Ao pagar, sai para sempre — não repete.';
+  document.getElementById('dueLabel').innerHTML = (t === 'mensal' ? 'Vence todo mês no dia ' : 'Data de vencimento ') + '<span>*</span>';
+}
+function openModal(id){
+  const f = document.getElementById('billForm'); f.reset();
+  document.getElementById('formErr').classList.remove('show');
+  if (id) {
+    const b = bills.find(x => x.id === id); if (!b) return;
+    document.getElementById('modalTitle').textContent = 'Editar conta';
+    document.getElementById('saveBtn').textContent = 'Salvar alterações';
+    document.getElementById('fId').value = b.id;
+    document.getElementById('fName').value = b.name;
+    document.getElementById('fValue').value = String(b.value.toFixed(2)).replace('.', ',');
+    const d = b.type === 'esporadica' && b.date ? b.date : (() => { const {y,m} = parseMK(viewMK); const x = clampDate(y, m, b.dueDay); return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()); })();
+    document.getElementById('fDate').value = d;
+    document.getElementById('fCategory').value = b.category || 'Outros';
+    document.getElementById('fNote').value = b.note || '';
+    setType(b.type);
+  } else {
+    document.getElementById('modalTitle').textContent = 'Nova conta';
+    document.getElementById('saveBtn').textContent = 'Lançar conta';
+    document.getElementById('fId').value = '';
+    const t = new Date();
+    document.getElementById('fDate').value = t.getFullYear() + '-' + pad(t.getMonth()+1) + '-' + pad(t.getDate());
+    document.getElementById('fCategory').value = 'Utilidades';
+    setType('mensal');
+    setTimeout(() => document.getElementById('fName').focus(), 60);
+  }
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeModal(); });
+
+function parseValue(s){
+  s = String(s || '').trim().replace(/\./g,'').replace(',', '.');
+  const v = parseFloat(s); return isNaN(v) ? NaN : v;
+}
+function saveBill(ev){
+  ev.preventDefault();
+  const err = document.getElementById('formErr');
+  const name = document.getElementById('fName').value.trim();
+  const value = parseValue(document.getElementById('fValue').value);
+  const dateStr = document.getElementById('fDate').value;
+  const fail = msg => { err.textContent = msg; err.classList.add('show'); return false; };
+  if (!name) return fail('Dê um nome para a conta (ex.: Conta de luz).');
+  if (isNaN(value) || value <= 0) return fail('Informe um valor maior que zero.');
+  if (!dateStr) return fail('Escolha a data de vencimento.');
+
+  const d = new Date(dateStr + 'T12:00:00');
+  const id = document.getElementById('fId').value;
+  const data = {
+    name, value: Math.round(value * 100) / 100, type: formType,
+    dueDay: d.getDate(), date: dateStr,
+    category: document.getElementById('fCategory').value,
+    note: document.getElementById('fNote').value.trim()
+  };
+  if (id) {
+    const b = bills.find(x => x.id === id);
+    if (b) Object.assign(b, data);
+    showToast('Conta atualizada ✓');
+  } else {
+    bills.push(Object.assign({ id: uid(), paidMonths: {} }, data));
+    // jump to the month where this bill lands, so the user sees it
+    viewMK = formType === 'esporadica' ? monthKey(d) : monthKey(d);
+    tab = 'abertas';
+    showToast('Conta lançada ✓ — ela está na lista de “Em aberto”.');
+  }
+  save(); closeModal(); render();
+  return false;
+}
+
+// ---------- PWA: offline (service worker só em http/https, ex.: link publicado) ----------
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+// ---------- start ----------
+load();
+render();
+</script>
+</body>
+</html>
